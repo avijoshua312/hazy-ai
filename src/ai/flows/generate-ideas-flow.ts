@@ -17,7 +17,7 @@ const WorkoutHistoryItemSchema = z.object({
   duration: z.string().describe('The duration of the workout.'),
 });
 
-export const GenerateWorkoutIdeasInputSchema = z.object({
+const GenerateWorkoutIdeasInputSchema = z.object({
   activityType: z.string().describe('The type of activity to generate ideas for (e.g., Strength Training, Swimming, Recovery & Mobility).'),
   workoutHistory: z.array(WorkoutHistoryItemSchema).optional().describe('An array of recent workouts the user has completed. This is especially useful for generating relevant recovery suggestions.'),
   adjustment: z.string().optional().describe('A user-provided adjustment to the previously generated ideas (e.g., "make it shorter", "I only have 30 minutes", "replace squats with lunges").'),
@@ -25,7 +25,7 @@ export const GenerateWorkoutIdeasInputSchema = z.object({
 });
 export type GenerateWorkoutIdeasInput = z.infer<typeof GenerateWorkoutIdeasInputSchema>;
 
-export const GenerateWorkoutIdeasOutputSchema = z.object({
+const GenerateWorkoutIdeasOutputSchema = z.object({
   ideas: z.string().describe("The generated or adjusted workout ideas, formatted as a markdown string."),
 });
 export type GenerateWorkoutIdeasOutput = z.infer<typeof GenerateWorkoutIdeasOutputSchema>;
