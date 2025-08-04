@@ -6,11 +6,24 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, BrainCircuit, Zap, Bike } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Zap, Bike, Check, X } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import AppLayout from '../app-layout';
+import { useRouter } from 'next/navigation';
 
 export default function BikePage() {
     const [mode, setMode] = useState('outdoor');
+    const router = useRouter();
 
     const outdoorWorkouts = [
       {
@@ -70,6 +83,12 @@ export default function BikePage() {
           ))}
         </div>
       );
+      
+    const handleStartIndoor = () => {
+      // This would involve real device checking logic
+      // For now, we just navigate.
+      router.push('/live-workout');
+    }
 
   return (
     <AppLayout>
@@ -79,7 +98,7 @@ export default function BikePage() {
         </header>
         <main className="flex-grow p-4 md:p-8">
           <div className="max-w-4xl mx-auto">
-             <Tabs value={mode} onValueChange={setMode} className="w-full mb-6">
+             <Tabs defaultValue="outdoor" className="w-full mb-6">
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="outdoor">Outdoor</TabsTrigger>
                     <TabsTrigger value="indoor">Indoor</TabsTrigger>
@@ -94,18 +113,53 @@ export default function BikePage() {
                 </TabsContent>
             </Tabs>
 
-            <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
-              <Button asChild size="lg" className="w-full md:w-auto rounded-full bg-green-600 hover:bg-green-700">
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 justify-center items-center gap-4">
+               <Button asChild size="lg" className="w-full rounded-full bg-green-600 hover:bg-green-700">
                 <Link href="/live-workout">
                   <Zap className="mr-2 h-5 w-5" />
-                  Start a New {mode === 'outdoor' ? 'Outdoor' : 'Indoor'} Ride
+                  Start Outdoor Ride
                 </Link>
               </Button>
-               <Button asChild size="lg" variant="outline" className="w-full md:w-auto rounded-full">
-                <Link href="/create-workout">
-                  Create a Workout
-                </Link>
-              </Button>
+               <AlertDialog>
+                <AlertDialogTrigger asChild>
+                   <Button size="lg" variant="secondary" className="w-full rounded-full">
+                      <Zap className="mr-2 h-5 w-5" />
+                      Start Indoor Ride
+                    </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Connect Your Devices</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      <ul className="space-y-3 my-4">
+                        <li className="flex items-center justify-between">
+                            <span>Smart Trainer</span>
+                            <span className="flex items-center gap-2 text-green-600 font-semibold">
+                                <Check size={20}/> Connected
+                            </span>
+                        </li>
+                         <li className="flex items-center justify-between">
+                            <span>Heart Rate Monitor</span>
+                             <span className="flex items-center gap-2 text-green-600 font-semibold">
+                                <Check size={20}/> Connected
+                            </span>
+                        </li>
+                         <li className="flex items-center justify-between">
+                            <span>Cadence Sensor</span>
+                             <span className="flex items-center gap-2 text-destructive font-semibold">
+                                <X size={20}/> Not Connected
+                            </span>
+                        </li>
+                      </ul>
+                      Please ensure your devices are powered on and connected via Bluetooth before starting.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleStartIndoor}>Continue Anyway</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
 
             <Card className="mt-12 bg-green-600/10 rounded-2xl">
