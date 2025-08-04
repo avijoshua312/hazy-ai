@@ -1,13 +1,12 @@
 
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, BrainCircuit, Footprints, Zap, Check, X } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Footprints, Zap, Check, X, Plus } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -105,55 +104,68 @@ export default function RunPage() {
               <TabsContent value="outdoor">
                 <h2 className="text-2xl font-bold my-6">My Outdoor Workouts</h2>
                 <WorkoutList workouts={outdoorWorkouts} />
+                <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
+                    <Button asChild size="lg" className="w-full md:w-auto rounded-full">
+                        <Link href="/live-workout">
+                        <Zap className="mr-2 h-5 w-5" />
+                        Start Outdoor Run
+                        </Link>
+                    </Button>
+                    <Button asChild size="lg" variant="outline" className="w-full md:w-auto rounded-full">
+                        <Link href="/create-workout">
+                            <Plus className="mr-2 h-5 w-5" />
+                            Create New Workout
+                        </Link>
+                    </Button>
+                </div>
               </TabsContent>
               <TabsContent value="indoor">
                 <h2 className="text-2xl font-bold my-6">My Indoor Workouts</h2>
                 <WorkoutList workouts={indoorWorkouts} />
+                 <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                        <Button size="lg" className="w-full md:w-auto rounded-full">
+                            <Zap className="mr-2 h-5 w-5" />
+                            Start Indoor Run
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Connect Your Devices</AlertDialogTitle>
+                            <AlertDialogDescription>
+                            <ul className="space-y-3 my-4">
+                                <li className="flex items-center justify-between">
+                                    <span>Treadmill</span>
+                                    <span className="flex items-center gap-2 text-destructive font-semibold">
+                                        <X size={20}/> Not Connected
+                                    </span>
+                                </li>
+                                <li className="flex items-center justify-between">
+                                    <span>Watch / Foot Pod</span>
+                                    <span className="flex items-center gap-2 text-green-600 font-semibold">
+                                        <Check size={20}/> Connected
+                                    </span>
+                                </li>
+                            </ul>
+                            Please ensure your devices are powered on and connected via Bluetooth before starting.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleStartIndoor}>Continue Anyway</AlertDialogAction>
+                        </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                    <Button asChild size="lg" variant="outline" className="w-full md:w-auto rounded-full">
+                        <Link href="/create-workout">
+                            <Plus className="mr-2 h-5 w-5" />
+                            Create New Workout
+                        </Link>
+                    </Button>
+                </div>
               </TabsContent>
             </Tabs>
-
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 justify-center items-center gap-4">
-              <Button asChild size="lg" className="w-full rounded-full">
-                <Link href="/live-workout">
-                  <Zap className="mr-2 h-5 w-5" />
-                  Start Outdoor Run
-                </Link>
-              </Button>
-               <AlertDialog>
-                <AlertDialogTrigger asChild>
-                   <Button size="lg" variant="secondary" className="w-full rounded-full">
-                      <Zap className="mr-2 h-5 w-5" />
-                      Start Indoor Run
-                    </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Connect Your Devices</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      <ul className="space-y-3 my-4">
-                        <li className="flex items-center justify-between">
-                            <span>Treadmill</span>
-                             <span className="flex items-center gap-2 text-destructive font-semibold">
-                                <X size={20}/> Not Connected
-                            </span>
-                        </li>
-                         <li className="flex items-center justify-between">
-                            <span>Watch / Foot Pod</span>
-                             <span className="flex items-center gap-2 text-green-600 font-semibold">
-                                <Check size={20}/> Connected
-                            </span>
-                        </li>
-                      </ul>
-                      Please ensure your devices are powered on and connected via Bluetooth before starting.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleStartIndoor}>Continue Anyway</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
 
             <Card className="mt-12 bg-primary/10 rounded-2xl">
               <CardHeader>
