@@ -1,23 +1,39 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { ChevronLeft, Play, Pause, Square, Heart, Zap, Award, Wind } from 'lucide-react';
+import { ChevronLeft, Play, Pause, Square, Heart, Zap, Award, Wind, Mic, RotateCcw, Trash2, Save, Flag } from 'lucide-react';
 import { generateSpeech } from '@/ai/flows/tts-flow';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 export default function LiveWorkout() {
   const [isWorkoutActive, setIsWorkoutActive] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [workoutEnded, setWorkoutEnded] = useState(false);
   const [aiMessage, setAiMessage] = useState("Let's get started!");
   const musicAudioRef = useRef<HTMLAudioElement>(null);
   const coachAudioRef = useRef<HTMLAudioElement>(null);
+  const router = useRouter();
 
   const handleStart = () => {
     setIsWorkoutActive(true);
     setIsPaused(false);
+    setWorkoutEnded(false);
     if (musicAudioRef.current) {
         musicAudioRef.current.volume = 1.0;
         musicAudioRef.current.play();
@@ -35,13 +51,36 @@ export default function LiveWorkout() {
         musicAudioRef.current.play();
     }
   };
+
   const handleStop = () => {
+    setIsPaused(true); // Pause timers and music
+    setWorkoutEnded(true); // Show the summary/save screen
+    if (musicAudioRef.current) {
+        musicAudioRef.current.pause();
+    }
+  };
+  
+  const handleSave = () => {
+    // Logic to save the workout would go here
+    console.log("Workout Saved!");
+    router.push('/'); // Go back to home after saving
+  }
+  
+  const handleDelete = () => {
+    // Logic to discard workout
+    console.log("Workout Deleted!");
+    router.push('/'); // Go back to home after deleting
+  }
+  
+  const handleRestart = () => {
     setIsWorkoutActive(false);
+    setWorkoutEnded(false);
     if (musicAudioRef.current) {
         musicAudioRef.current.pause();
         musicAudioRef.current.currentTime = 0;
     }
-  };
+  }
+
 
   useEffect(() => {
     if (isWorkoutActive && !isPaused && aiMessage) {
@@ -68,6 +107,10 @@ export default function LiveWorkout() {
         console.error("Failed to generate or play speech:", error);
     }
   };
+  
+  const searchParams = useSearchParams();
+  const workoutType = searchParams.get('type') || 'Workout';
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -81,7 +124,7 @@ export default function LiveWorkout() {
             <ChevronLeft />
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold text-center flex-grow">Morning Run</h1>
+        <h1 className="text-2xl font-bold text-center flex-grow">Live {workoutType}</h1>
         <div className="w-10"></div>
       </header>
       <main className="p-4 md:p-8 flex flex-col items-center gap-6">
@@ -136,28 +179,69 @@ export default function LiveWorkout() {
           <p>Map will be here</p>
         </div>
 
-        <div className="flex space-x-4">
+        <div className="flex items-center space-x-4">
           {!isWorkoutActive ? (
-            <Button onClick={handleStart} size="lg" className="rounded-full w-24 h-24">
-              <Play className="h-10 w-10" />
+            <Button onClick={handleStart} size="lg" className="rounded-full w-32 h-32 text-2xl">
+              <Play className="h-16 w-16" />
             </Button>
+          ) : workoutEnded ? (
+             <div className="flex flex-col items-center gap-4">
+                <p className="text-xl font-semibold">Workout Paused</p>
+                <div className="flex gap-4">
+                    <Button onClick={handleSave} size="lg" className="rounded-full w-24 h-24 bg-green-500 hover:bg-green-600">
+                        <Save className="h-10 w-10" />
+                    </Button>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="destructive" size="lg" className="rounded-full w-24 h-24">
+                             <Trash2 className="h-10 w-10" />
+                           </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete the current workout. You can't undo this action.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                </div>
+                <Button onClick={handleResume} variant="outline" className="rounded-full">
+                  <Play className="mr-2" />
+                  Resume Workout
+                </Button>
+            </div>
           ) : (
             <>
+              <Button variant="outline" size="icon" className="w-16 h-16 rounded-full">
+                <Mic className="h-8 w-8" />
+              </Button>
               {isPaused ? (
-                <Button onClick={handleResume} size="lg" className="rounded-full w-24 h-24">
-                  <Play className="h-10 w-10" />
+                <Button onClick={handleResume} size="lg" className="rounded-full w-32 h-32 text-2xl">
+                  <Play className="h-16 w-16" />
                 </Button>
               ) : (
-                <Button onClick={handlePause} variant="secondary" size="lg" className="rounded-full w-24 h-24">
-                  <Pause className="h-10 w-10" />
+                <Button onClick={handlePause} variant="secondary" size="lg" className="rounded-full w-32 h-32 text-2xl">
+                  <Pause className="h-16 w-16" />
                 </Button>
               )}
-              <Button onClick={handleStop} variant="destructive" size="lg" className="rounded-full w-24 h-24">
-                <Square className="h-10 w-10" />
-              </Button>
+               <Button onClick={handleStop} variant="destructive" size="icon" className="w-16 h-16 rounded-full">
+                 <Square className="h-8 w-8" />
+               </Button>
             </>
           )}
         </div>
+        {isWorkoutActive && !isPaused && !workoutEnded && (
+             <Button variant="outline" size="lg" className="rounded-full">
+                <Flag className="mr-2 h-5 w-5" />
+                Lap
+            </Button>
+        )}
       </main>
     </div>
   );
