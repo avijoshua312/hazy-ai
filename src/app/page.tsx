@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Dumbbell, Zap, BrainCircuit } from 'lucide-react';
+import { ArrowRight, Dumbbell, Zap, BrainCircuit, Settings } from 'lucide-react';
 
 export default function Dashboard() {
   // Mock data for now
@@ -26,8 +26,15 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <header className="bg-primary text-primary-foreground shadow-md p-4">
+      <header className="bg-primary text-primary-foreground shadow-md p-4 flex items-center justify-between">
+        <div className="w-10"></div>
         <h1 className="text-3xl font-bold text-center">Hazy</h1>
+        <Button asChild variant="ghost" size="icon">
+          <Link href="/settings">
+            <Settings />
+            <span className="sr-only">Settings</span>
+          </Link>
+        </Button>
       </header>
       <main className="flex-grow p-4 md:p-8">
         <div className="max-w-4xl mx-auto">
