@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { ChevronLeft, User, Bluetooth, Share2, Plus } from 'lucide-react';
+import { ChevronLeft, User, Bluetooth, Share2, Plus, Volume2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function SettingsPage() {
   const [name, setName] = useState('Alex Doe');
@@ -18,6 +19,9 @@ export default function SettingsPage() {
   
   const [stravaConnected, setStravaConnected] = useState(true);
   const [garminConnected, setGarminConnected] = useState(false);
+
+  const [liveCoachVoice, setLiveCoachVoice] = useState(true);
+  const [coachVoice, setCoachVoice] = useState('Algenib');
 
 
   return (
@@ -62,6 +66,44 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
           
+          <Card className="rounded-2xl">
+            <CardHeader>
+              <CardTitle className="flex items-center"><Volume2 className="mr-3" /> AI Coach</CardTitle>
+              <CardDescription>Configure the live AI coach voice feedback.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex items-center justify-between p-3">
+                    <Label htmlFor="voice-switch" className="flex flex-col gap-1">
+                      <span className="font-semibold">Live AI Coach Voice</span>
+                      <span className="font-normal text-sm text-muted-foreground">
+                        Get audible feedback during your workout.
+                      </span>
+                    </Label>
+                    <Switch
+                        id="voice-switch"
+                        checked={liveCoachVoice}
+                        onCheckedChange={setLiveCoachVoice}
+                    />
+                </div>
+                {liveCoachVoice && (
+                  <div className="space-y-2 p-3">
+                    <Label htmlFor="voice-select">Coach Voice</Label>
+                    <Select value={coachVoice} onValueChange={setCoachVoice}>
+                      <SelectTrigger id="voice-select">
+                        <SelectValue placeholder="Select a voice" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Algenib">Algenib (Male)</SelectItem>
+                        <SelectItem value="Achernar">Achernar (Female)</SelectItem>
+                        <SelectItem value="Orion">Orion (Male)</SelectItem>
+                        <SelectItem value="Sirius">Sirius (Female)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+            </CardContent>
+          </Card>
+
           <Card className="rounded-2xl">
             <CardHeader>
               <CardTitle className="flex items-center"><Bluetooth className="mr-3" /> Bluetooth Devices</CardTitle>

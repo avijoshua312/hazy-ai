@@ -1,26 +1,80 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { ChevronLeft, Play, Pause, Square, Heart, Zap, Award, Wind } from 'lucide-react';
+import { generateSpeech } from '@/ai/flows/tts-flow';
 
 export default function LiveWorkout() {
   const [isWorkoutActive, setIsWorkoutActive] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [aiMessage, setAiMessage] = useState("Let's get started!");
+  const musicAudioRef = useRef<HTMLAudioElement>(null);
+  const coachAudioRef = useRef<HTMLAudioElement>(null);
 
   const handleStart = () => {
     setIsWorkoutActive(true);
     setIsPaused(false);
+    if (musicAudioRef.current) {
+        musicAudioRef.current.volume = 1.0;
+        musicAudioRef.current.play();
+    }
   };
-  const handlePause = () => setIsPaused(true);
-  const handleResume = () => setIsPaused(false);
-  const handleStop = () => setIsWorkoutActive(false);
+  const handlePause = () => {
+    setIsPaused(true);
+     if (musicAudioRef.current) {
+        musicAudioRef.current.pause();
+    }
+  };
+  const handleResume = () => {
+    setIsPaused(false);
+     if (musicAudioRef.current) {
+        musicAudioRef.current.play();
+    }
+  };
+  const handleStop = () => {
+    setIsWorkoutActive(false);
+    if (musicAudioRef.current) {
+        musicAudioRef.current.pause();
+        musicAudioRef.current.currentTime = 0;
+    }
+  };
+
+  useEffect(() => {
+    if (isWorkoutActive && !isPaused && aiMessage) {
+        speakAiMessage(aiMessage);
+    }
+  }, [aiMessage, isWorkoutActive, isPaused]);
+
+  const speakAiMessage = async (text: string) => {
+    try {
+        const { audio } = await generateSpeech({ text, voice: 'Algenib' });
+        if (coachAudioRef.current) {
+            coachAudioRef.current.src = audio;
+            if (musicAudioRef.current) {
+                musicAudioRef.current.volume = 0.3; // Lower music volume
+            }
+            coachAudioRef.current.play();
+            coachAudioRef.current.onended = () => {
+                if (musicAudioRef.current) {
+                    musicAudioRef.current.volume = 1.0; // Restore music volume
+                }
+            };
+        }
+    } catch (error) {
+        console.error("Failed to generate or play speech:", error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+       <audio ref={coachAudioRef} />
+       <audio ref={musicAudioRef} loop>
+            <source src="https://storage.googleapis.com/studiopicker-assets/hazy_lofi.mp3" type="audio/mpeg" />
+       </audio>
       <header className="bg-primary text-primary-foreground shadow-md p-4 flex items-center">
         <Button asChild variant="ghost" size="icon" className="mr-2">
           <Link href="/">
@@ -74,7 +128,7 @@ export default function LiveWorkout() {
         
         <Card className="w-full max-w-md bg-accent rounded-2xl">
           <CardContent className="p-4 text-center">
-            <p className="font-semibold text-accent-foreground">AI Coach: Great pace! Keep this up for another 2 minutes.</p>
+            <p className="font-semibold text-accent-foreground">AI Coach: {aiMessage}</p>
           </CardContent>
         </Card>
 
