@@ -121,7 +121,9 @@ export default function OtherPage() {
                                 <Button onClick={handlePrevWeek} disabled={currentWeek === 1} variant="ghost" size="icon">
                                     <ChevronLeft />
                                 </Button>
-                                <CardTitle>Week {currentWeek}</CardTitle>
+                                <div className="text-center">
+                                  <CardTitle>Week {currentWeek}</CardTitle>
+                                </div>
                                 <Button onClick={handleNextWeek} disabled={currentWeek >= Math.max(...otherWorkoutsByWeek.map(w => w.week), 1)} variant="ghost" size="icon">
                                     <ChevronRightIcon />
                                 </Button>

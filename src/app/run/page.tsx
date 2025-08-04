@@ -171,8 +171,8 @@ export default function RunPage() {
 
             <Card className="mt-12 bg-primary/10 rounded-2xl">
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <BrainCircuit className="mr-3 h-7 w-7 text-primary" />
+                <CardTitle className="flex items-center text-primary">
+                  <BrainCircuit className="mr-3 h-7 w-7" />
                   AI Running Plan Generator
                 </CardTitle>
                 <CardDescription>
@@ -181,7 +181,7 @@ export default function RunPage() {
               </CardHeader>
               <CardContent>
                  <Button asChild className="rounded-full">
-                    <Link href="/ai-plan-generator">
+                    <Link href="/ai-plan-generator?sport=Run">
                       Generate My Plan
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
