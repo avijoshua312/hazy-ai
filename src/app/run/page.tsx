@@ -1,12 +1,13 @@
 
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, BrainCircuit, Footprints, Zap, Check, X, Plus } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Footprints, Zap, Check, X, Plus, ChevronLeft, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,68 +20,45 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import AppLayout from '../app-layout';
+import { useWorkouts } from '@/hooks/use-workouts';
+import type { ScheduledWorkout } from '@/lib/workouts';
+
+
+const WorkoutCard = ({ workout }: { workout: ScheduledWorkout }) => (
+    <Link href="/live-workout">
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer rounded-2xl">
+        <CardHeader>
+            <CardTitle>{workout.title}</CardTitle>
+            <CardDescription>{new Date(workout.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <p className="text-sm text-muted-foreground">{workout.details}</p>
+        </CardContent>
+        </Card>
+    </Link>
+);
+
 
 export default function RunPage() {
   const router = useRouter();
-
-  const outdoorWorkouts = [
-    {
-      id: '1',
-      name: 'Morning Run',
-      type: 'Run',
-      description: '5km easy pace to start the day.',
-      intervals: 3,
-      targetHR: 140,
-    },
-    {
-      id: '3',
-      name: 'Tempo Run',
-      type: 'Run',
-      description: '20 minutes at a comfortably hard pace.',
-      intervals: 1,
-      targetHR: 160,
-    },
-  ];
+  const { getWorkoutsBySport } = useWorkouts();
+  const [currentWeek, setCurrentWeek] = useState(1);
   
-  const indoorWorkouts = [
-    {
-      id: '5',
-      name: 'Treadmill Intervals',
-      type: 'Run',
-      description: 'HIIT session to boost your VO2 max.',
-      intervals: 8,
-      targetHR: 170,
-    },
-    {
-      id: '6',
-      name: 'Easy Treadmill',
-      type: 'Run',
-      description: 'A steady 30-minute recovery run.',
-      intervals: 1,
-      targetHR: 135,
-    },
-  ];
+  const runWorkoutsByWeek = getWorkoutsBySport('Run');
+  
+  const weeklyWorkouts = runWorkoutsByWeek.find(w => w.week === currentWeek);
 
-  const WorkoutList = ({ workouts }: { workouts: typeof outdoorWorkouts }) => (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {workouts.map((workout) => (
-        <Link href="/live-workout" key={workout.id}>
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer rounded-2xl">
-            <CardHeader>
-              <CardTitle>{workout.name}</CardTitle>
-              <CardDescription>{workout.description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex justify-between text-sm text-muted-foreground">
-                <span>{workout.intervals} intervals</span>
-                <span>Target HR: {workout.targetHR} bpm</span>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
-      ))}
-    </div>
-  );
+  const handleNextWeek = () => {
+    if (currentWeek < (runWorkoutsByWeek[runWorkoutsByWeek.length - 1]?.week || 1)) {
+        setCurrentWeek(currentWeek + 1);
+    }
+  }
+
+  const handlePrevWeek = () => {
+      if (currentWeek > 1) {
+          setCurrentWeek(currentWeek - 1);
+      }
+  }
 
   const handleStartIndoor = () => {
     // This would involve real device checking logic
@@ -96,14 +74,40 @@ export default function RunPage() {
         </header>
         <main className="flex-grow p-4 md:p-8">
           <div className="max-w-4xl mx-auto">
+            <Card className="mb-8 rounded-2xl">
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                    <Button onClick={handlePrevWeek} disabled={currentWeek === 1} variant="ghost" size="icon">
+                        <ChevronLeft />
+                    </Button>
+                    <div className="text-center">
+                        <CardTitle>Week {currentWeek}</CardTitle>
+                        <CardDescription>{weeklyWorkouts?.focus || 'No focus set'}</CardDescription>
+                    </div>
+                    <Button onClick={handleNextWeek} disabled={currentWeek >= (runWorkoutsByWeek[runWorkoutsByWeek.length - 1]?.week || 1)} variant="ghost" size="icon">
+                        <ChevronRightIcon />
+                    </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {weeklyWorkouts && weeklyWorkouts.workouts.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {weeklyWorkouts.workouts.map((workout) => (
+                      <WorkoutCard key={workout.id} workout={workout} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-muted-foreground">No running workouts scheduled for this week. Go generate a plan!</p>
+                )}
+              </CardContent>
+            </Card>
+
             <Tabs defaultValue="outdoor" className="w-full mb-6">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="outdoor">Outdoor</TabsTrigger>
                 <TabsTrigger value="indoor">Indoor</TabsTrigger>
               </TabsList>
               <TabsContent value="outdoor">
-                <h2 className="text-2xl font-bold my-6">My Outdoor Workouts</h2>
-                <WorkoutList workouts={outdoorWorkouts} />
                 <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
                     <Button asChild size="lg" className="w-full md:w-auto rounded-full">
                         <Link href="/live-workout">
@@ -120,8 +124,6 @@ export default function RunPage() {
                 </div>
               </TabsContent>
               <TabsContent value="indoor">
-                <h2 className="text-2xl font-bold my-6">My Indoor Workouts</h2>
-                <WorkoutList workouts={indoorWorkouts} />
                  <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
                     <AlertDialog>
                         <AlertDialogTrigger asChild>

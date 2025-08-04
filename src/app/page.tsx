@@ -16,6 +16,8 @@ import {
   ChartLegendContent,
 } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { useWorkouts } from '@/hooks/use-workouts';
+import type { ScheduledWorkout } from '@/lib/workouts';
 
 
 const chartData = [
@@ -45,18 +47,15 @@ const chartConfig = {
 
 
 function Dashboard() {
-  const [date, setDate] = useState<Date | undefined>(undefined);
+  const [date, setDate] = useState<Date | undefined>(new Date());
+  const { plans } = useWorkouts();
   const [scheduledWorkouts, setScheduledWorkouts] = useState<Date[]>([]);
 
   useEffect(() => {
-    const today = new Date();
-    setDate(today);
-    setScheduledWorkouts([
-        today,
-        new Date(new Date().setDate(today.getDate() + 2)),
-        new Date(new Date().setDate(today.getDate() + 4)),
-    ]);
-  }, []);
+    const allWorkoutDates = plans.flatMap(p => p.weeks.flatMap(w => w.workouts.map(wo => wo.date)));
+    setScheduledWorkouts(allWorkoutDates);
+  }, [plans]);
+
 
   // Mock data for weekly summary
   const weeklySummary = {

@@ -12,10 +12,12 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { ChevronLeft, Bot, Loader2, Send, Save } from 'lucide-react';
 import { generateTrainingPlan, GenerateTrainingPlanOutput, Workout } from '@/ai/flows/generate-training-plan-flow';
 import { useToast } from '@/hooks/use-toast';
-
+import { useWorkouts } from '@/hooks/use-workouts';
+import type { SavedPlan } from '@/lib/workouts';
 
 function AiPlanGeneratorContent() {
   const { toast } = useToast();
+  const { addPlan } = useWorkouts();
   const searchParams = useSearchParams();
   const [initialSport, setInitialSport] = useState('Run');
 
@@ -118,8 +120,38 @@ function AiPlanGeneratorContent() {
   }
 
   const handleSavePlan = () => {
-    // In a real app, this would iterate through plan.weeks
-    // and save each workout to a database, linking it to the user and a calendar.
+    if (!plan) return;
+
+    const startDate = new Date();
+    const dayMapping: { [key: string]: number } = { 'monday': 1, 'tuesday': 2, 'wednesday': 3, 'thursday': 4, 'friday': 5, 'saturday': 6, 'sunday': 0 };
+
+    const newPlan: SavedPlan = {
+      id: `plan-${Date.now()}`,
+      planTitle: plan.planTitle,
+      startDate: startDate,
+      weeks: plan.weeks.map(week => {
+        return {
+          ...week,
+          workouts: week.workouts.map((workout: Workout) => {
+            const workoutDate = new Date(startDate);
+            const dayOffset = (dayMapping[workout.day.toLowerCase()] ?? 0) - startDate.getDay();
+            workoutDate.setDate(startDate.getDate() + (week.week - 1) * 7 + dayOffset);
+
+            return {
+              ...workout,
+              id: `workout-${Date.now()}-${Math.random()}`,
+              planId: `plan-${Date.now()}`,
+              week: week.week,
+              date: workoutDate,
+              completed: false,
+            };
+          })
+        };
+      })
+    };
+
+    addPlan(newPlan);
+    
     toast({
         title: 'Plan Saved!',
         description: `Your ${plan?.planTitle} has been added to your schedule.`

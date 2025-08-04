@@ -1,12 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, BrainCircuit, Zap, Bike, Check, X, Plus } from 'lucide-react';
+import { ArrowRight, BrainCircuit, Zap, Bike, Check, X, Plus, ChevronLeft, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,69 +20,44 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import AppLayout from '../app-layout';
-import { useRouter } from 'next/navigation';
+import { useWorkouts } from '@/hooks/use-workouts';
+import type { ScheduledWorkout } from '@/lib/workouts';
+
+
+const WorkoutCard = ({ workout }: { workout: ScheduledWorkout }) => (
+    <Link href="/live-workout">
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer rounded-2xl">
+        <CardHeader>
+            <CardTitle>{workout.title}</CardTitle>
+            <CardDescription>{new Date(workout.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <p className="text-sm text-muted-foreground">{workout.details}</p>
+        </CardContent>
+        </Card>
+    </Link>
+);
 
 export default function BikePage() {
     const router = useRouter();
+    const { getWorkoutsBySport } = useWorkouts();
+    const [currentWeek, setCurrentWeek] = useState(1);
+    
+    const bikeWorkoutsByWeek = getWorkoutsBySport('Bike');
+    
+    const weeklyWorkouts = bikeWorkoutsByWeek.find(w => w.week === currentWeek);
 
-    const outdoorWorkouts = [
-      {
-        id: '2',
-        name: 'Hill Repeats',
-        type: 'Bike',
-        description: 'Tackle the big hill five times.',
-        intervals: 10,
-        targetHR: 165,
-      },
-      {
-        id: '4',
-        name: 'Endurance Ride',
-        type: 'Bike',
-        description: 'A long, steady ride to build stamina.',
-        intervals: 1,
-        targetHR: 130,
-      },
-    ];
+    const handleNextWeek = () => {
+        if (currentWeek < (bikeWorkoutsByWeek[bikeWorkoutsByWeek.length - 1]?.week || 1)) {
+            setCurrentWeek(currentWeek + 1);
+        }
+    }
 
-    const indoorWorkouts = [
-      {
-        id: '7',
-        name: 'FTP Test',
-        type: 'Bike',
-        description: '20-minute all-out effort to determine your FTP.',
-        intervals: 3,
-        targetHR: 175,
-      },
-      {
-        id: '8',
-        name: 'Zwift Race',
-        type: 'Bike',
-        description: 'Join a virtual race on Zwift.',
-        intervals: 1,
-        targetHR: 170,
-      },
-    ];
-
-    const WorkoutList = ({ workouts }: { workouts: typeof outdoorWorkouts }) => (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {workouts.map((workout) => (
-            <Link href="/live-workout" key={workout.id}>
-              <Card className="hover:shadow-lg transition-shadow cursor-pointer rounded-2xl">
-                <CardHeader>
-                  <CardTitle>{workout.name}</CardTitle>
-                  <CardDescription>{workout.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex justify-between text-sm text-muted-foreground">
-                    <span>{workout.intervals} intervals</span>
-                    <span>Target HR: {workout.targetHR} bpm</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
-      );
+    const handlePrevWeek = () => {
+        if (currentWeek > 1) {
+            setCurrentWeek(currentWeek - 1);
+        }
+    }
       
     const handleStartIndoor = () => {
       // This would involve real device checking logic
@@ -97,14 +73,41 @@ export default function BikePage() {
         </header>
         <main className="flex-grow p-4 md:p-8">
           <div className="max-w-4xl mx-auto">
+
+            <Card className="mb-8 rounded-2xl">
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                    <Button onClick={handlePrevWeek} disabled={currentWeek === 1} variant="ghost" size="icon">
+                        <ChevronLeft />
+                    </Button>
+                    <div className="text-center">
+                        <CardTitle>Week {currentWeek}</CardTitle>
+                        <CardDescription>{weeklyWorkouts?.focus || 'No focus set'}</CardDescription>
+                    </div>
+                    <Button onClick={handleNextWeek} disabled={currentWeek >= (bikeWorkoutsByWeek[bikeWorkoutsByWeek.length - 1]?.week || 1)} variant="ghost" size="icon">
+                        <ChevronRightIcon />
+                    </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {weeklyWorkouts && weeklyWorkouts.workouts.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {weeklyWorkouts.workouts.map((workout) => (
+                      <WorkoutCard key={workout.id} workout={workout} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-muted-foreground">No biking workouts scheduled for this week. Go generate a plan!</p>
+                )}
+              </CardContent>
+            </Card>
+
              <Tabs defaultValue="outdoor" className="w-full mb-6">
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="outdoor">Outdoor</TabsTrigger>
                     <TabsTrigger value="indoor">Indoor</TabsTrigger>
                 </TabsList>
                 <TabsContent value="outdoor">
-                    <h2 className="text-2xl font-bold my-6">My Outdoor Workouts</h2>
-                    <WorkoutList workouts={outdoorWorkouts} />
                      <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
                         <Button asChild size="lg" className="w-full md:w-auto rounded-full bg-green-600 hover:bg-green-700">
                             <Link href="/live-workout">
@@ -121,8 +124,6 @@ export default function BikePage() {
                     </div>
                 </TabsContent>
                 <TabsContent value="indoor">
-                    <h2 className="text-2xl font-bold my-6">My Indoor Workouts</h2>
-                    <WorkoutList workouts={indoorWorkouts} />
                     <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
@@ -186,7 +187,7 @@ export default function BikePage() {
               </CardHeader>
               <CardContent>
                  <Button asChild className="rounded-full bg-green-600 hover:bg-green-700">
-                    <Link href="/ai-plan-generator">
+                    <Link href="/ai-plan-generator?sport=Bike">
                       Generate My Plan
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>

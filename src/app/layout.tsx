@@ -3,6 +3,7 @@ import { PT_Sans } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/hooks/use-auth';
+import { WorkoutProvider } from '@/hooks/use-workouts';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -24,8 +25,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${ptSans.variable} font-sans bg-background`}>
         <AuthProvider>
-          <div className="pb-20 md:pb-0">{children}</div>
-          <Toaster />
+          <WorkoutProvider>
+            <div className="pb-20 md:pb-0">{children}</div>
+            <Toaster />
+          </WorkoutProvider>
         </AuthProvider>
       </body>
     </html>
