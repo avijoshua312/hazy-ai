@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,12 +7,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { User, Bluetooth, Share2, Plus, Volume2 } from 'lucide-react';
+import { User, Bluetooth, Share2, Plus, Volume2, LogOut } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '../app-layout';
+import { useAuth } from '@/hooks/use-auth';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function SettingsPage() {
-  const [name, setName] = useState('Alex Doe');
+  const { user, logout } = useAuth();
+  
+  // Personal info could be fetched from a DB, but we'll use local state for now.
+  const [name, setName] = useState(user?.displayName || 'Alex Doe');
   const [age, setAge] = useState(30);
   const [weight, setWeight] = useState(75);
   const [height, setHeight] = useState(180);
@@ -33,7 +37,29 @@ export default function SettingsPage() {
         </header>
         <main className="p-4 md:p-8">
           <div className="max-w-2xl mx-auto space-y-8">
-            
+             {user && (
+              <Card className="rounded-2xl">
+                <CardHeader>
+                  <div className="flex items-center gap-4">
+                    <Avatar className="h-16 w-16">
+                      <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                      <AvatarFallback>{user.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <CardTitle className="text-2xl">{user.displayName}</CardTitle>
+                      <CardDescription>{user.email}</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={logout} variant="destructive" className="w-full rounded-full">
+                    <LogOut className="mr-2" />
+                    Sign Out
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
             <Card className="rounded-2xl">
               <CardHeader>
                 <CardTitle className="flex items-center"><User className="mr-3" /> Personal Information</CardTitle>

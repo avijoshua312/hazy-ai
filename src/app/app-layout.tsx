@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Home, Bike, Footprints, Settings, Bot } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -17,6 +18,8 @@ const navItems = [
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user } = useAuth();
+
 
   // A simple mapping for now, can be expanded
   let activeTab = '/';
@@ -24,6 +27,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (pathname.startsWith('/bike')) activeTab = '/bike';
   if (pathname.startsWith('/other')) activeTab = '/other';
   if (pathname.startsWith('/settings')) activeTab = '/settings';
+
+  if (!user) {
+    return <>{children}</>;
+  }
 
 
   return (

@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import { PT_Sans } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import { AuthProvider } from '@/hooks/use-auth';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -22,8 +23,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${ptSans.variable} font-sans bg-background`}>
-        <div className="pb-20 md:pb-0">{children}</div>
-        <Toaster />
+        <AuthProvider>
+          <div className="pb-20 md:pb-0">{children}</div>
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );
