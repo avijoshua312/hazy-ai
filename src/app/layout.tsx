@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${ptSans.variable} font-sans bg-background`}>
-        {children}
+        <div className="pb-20 md:pb-0">{children}</div>
         <Toaster />
       </body>
     </html>
