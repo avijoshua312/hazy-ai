@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Zap, BrainCircuit, Calendar as CalendarIcon, BarChart2, Activity, Clock, Route } from 'lucide-react';
+import { ArrowRight, Zap, BrainCircuit, Calendar as CalendarIcon, BarChart2, Activity, Clock, Route, Bike, Footprints, Waves } from 'lucide-react';
 import AppLayout from './app-layout';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -137,6 +137,30 @@ export default function Dashboard() {
                 </Card>
               </div>
             </div>
+            
+            <Card className="mt-8 bg-accent/10 rounded-2xl">
+                <CardHeader>
+                    <CardTitle className="flex items-center text-accent-foreground">
+                        <div className="flex -space-x-2 mr-3">
+                           <Waves className="h-7 w-7 text-blue-500"/>
+                           <Bike className="h-7 w-7 text-green-500" />
+                           <Footprints className="h-7 w-7 text-orange-500" />
+                        </div>
+                        Triathlon Training Center
+                    </CardTitle>
+                    <CardDescription>
+                        Conquer your next triathlon. Generate a comprehensive plan that balances swim, bike, and run, and track your progress all in one place.
+                    </CardDescription>
+                </CardHeader>
+                <CardFooter>
+                  <Button asChild className="rounded-full bg-accent hover:bg-accent/90">
+                    <Link href="/ai-plan-generator">
+                        Build My Triathlon Plan
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
 
             <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
               <Button asChild size="lg" className="w-full md:w-auto rounded-full">
