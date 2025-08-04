@@ -49,7 +49,6 @@ export async function generateTrainingPlan(input: GenerateTrainingPlanInput): Pr
   return generateTrainingPlanFlow(input);
 }
 
-
 const prompt = ai.definePrompt({
   name: 'generateTrainingPlanPrompt',
   input: {schema: GenerateTrainingPlanInputSchema},
@@ -87,6 +86,7 @@ Generate a complete, week-by-week training plan for the user's goal.
 {{/if}}
 `,
 });
+
 
 const generateTrainingPlanFlow = ai.defineFlow(
   {

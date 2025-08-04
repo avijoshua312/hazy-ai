@@ -22,7 +22,7 @@ function AiPlanGeneratorContent() {
   const [sport, setSport] = useState(initialSport);
   const [distance, setDistance] = useState('');
   const [experience, setExperience] = useState('Beginner');
-  const [weeks, setWeeks] = useState('12');
+  const [weeks, setWeeks] = useState(12);
   
   const [plan, setPlan] = useState<GenerateTrainingPlanOutput | null>(null);
   const [adjustment, setAdjustment] = useState('');
@@ -89,7 +89,7 @@ function AiPlanGeneratorContent() {
             sport,
             goal: distance,
             experienceLevel: experience,
-            durationWeeks: parseInt(weeks),
+            durationWeeks: weeks,
             adjustment: userAdjustment,
             previousPlan: userAdjustment ? plan : undefined,
         });
@@ -182,7 +182,7 @@ function AiPlanGeneratorContent() {
                 </div>
                  <div>
                   <label className="font-medium">Duration (Weeks)</label>
-                  <Select value={weeks} onValueChange={setWeeks}>
+                  <Select value={String(weeks)} onValueChange={(value) => setWeeks(parseInt(value))}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="4">4 Weeks</SelectItem>
@@ -223,7 +223,7 @@ function AiPlanGeneratorContent() {
                                 <ul className="space-y-3">
                                     {week.workouts.map((workout: Workout, workoutIndex: number) => (
                                         <li key={workoutIndex} className="p-3 bg-secondary/50 rounded-lg">
-                                            <p className="font-semibold">{workout.day}: {workout.title}</p>
+                                            <p className="font-semibold">{workout.day}: {workout.title} ({workout.sport})</p>
                                             <p className="text-sm text-muted-foreground">{workout.details}</p>
                                         </li>
                                     ))}
