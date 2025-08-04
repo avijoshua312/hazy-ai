@@ -6,17 +6,26 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChevronLeft, Bot, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { ChevronLeft, Bot, Loader2, Send, Save } from 'lucide-react';
+import { generateTrainingPlan, GenerateTrainingPlanOutput, Workout } from '@/ai/flows/generate-training-plan-flow';
+import { useToast } from '@/hooks/use-toast';
+
 
 function AiPlanGeneratorContent() {
+  const { toast } = useToast();
   const searchParams = useSearchParams();
   const initialSport = searchParams.get('sport') || 'Run';
 
   const [sport, setSport] = useState(initialSport);
   const [distance, setDistance] = useState('');
   const [experience, setExperience] = useState('Beginner');
-  const [planText, setPlanText] = useState('');
+  const [weeks, setWeeks] = useState('12');
+  
+  const [plan, setPlan] = useState<GenerateTrainingPlanOutput | null>(null);
+  const [adjustment, setAdjustment] = useState('');
   const [loading, setLoading] = useState(false);
 
   const runDistances = [
@@ -69,28 +78,50 @@ function AiPlanGeneratorContent() {
   }, [sport]);
 
 
-  const handleGeneratePlan = () => {
+  const handleGeneratePlan = async (userAdjustment: string = '') => {
     setLoading(true);
-    // Mock AI response
-    setTimeout(() => {
-      setPlanText(`
-### Your ${experience} ${distance} ${sport} Plan
-
-**Week 1: Foundation Building**
-- **Monday:** Rest
-- **Tuesday:** 20 min easy ${sport}
-- **Wednesday:** 25 min easy ${sport}
-- **Thursday:** Rest
-- **Friday:** 20 min ${sport} with 5x 30s faster pickups
-- **Saturday:** 30 min long, slow ${sport}
-- **Sunday:** Rest or cross-train
-
-**Week 2: Increasing Duration**
-...and so on.
-      `);
-      setLoading(false);
-    }, 1500);
+    if (!userAdjustment) {
+        setPlan(null);
+    }
+    
+    try {
+        const result = await generateTrainingPlan({
+            sport,
+            goal: distance,
+            experienceLevel: experience,
+            durationWeeks: parseInt(weeks),
+            adjustment: userAdjustment,
+            previousPlan: userAdjustment ? plan : undefined,
+        });
+        setPlan(result);
+    } catch (e) {
+        console.error(e);
+        toast({
+            variant: 'destructive',
+            title: 'Error Generating Plan',
+            description: 'The AI failed to generate a plan. Please try again.',
+        })
+    } finally {
+        setLoading(false);
+        setAdjustment('');
+    }
   };
+
+  const handleAdjustment = () => {
+    if (adjustment) {
+        handleGeneratePlan(adjustment);
+    }
+  }
+
+  const handleSavePlan = () => {
+    // In a real app, this would iterate through plan.weeks
+    // and save each workout to a database, linking it to the user and a calendar.
+    toast({
+        title: 'Plan Saved!',
+        description: `Your ${plan?.planTitle} has been added to your schedule.`
+    });
+  }
+
 
   const handleSportChange = (newSport: string) => {
     setSport(newSport);
@@ -115,7 +146,7 @@ function AiPlanGeneratorContent() {
               <CardTitle>Create Your Custom Plan</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div>
                   <label className="font-medium">Sport</label>
                   <Select value={sport} onValueChange={handleSportChange}>
@@ -149,21 +180,80 @@ function AiPlanGeneratorContent() {
                     </SelectContent>
                   </Select>
                 </div>
+                 <div>
+                  <label className="font-medium">Duration (Weeks)</label>
+                  <Select value={weeks} onValueChange={setWeeks}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="4">4 Weeks</SelectItem>
+                      <SelectItem value="8">8 Weeks</SelectItem>
+                      <SelectItem value="12">12 Weeks</SelectItem>
+                      <SelectItem value="16">16 Weeks</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <Button onClick={handleGeneratePlan} disabled={loading} size="lg" className="w-full rounded-full">
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
-                {loading ? 'Generating...' : 'Generate Plan'}
+              <Button onClick={() => handleGeneratePlan()} disabled={loading} size="lg" className="w-full rounded-full">
+                {loading && !plan ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
+                {loading && !plan ? 'Generating...' : 'Generate Plan'}
               </Button>
             </CardContent>
           </Card>
-          {planText && (
+          
+          {loading && (
+             <div className="flex justify-center items-center my-8">
+                <Loader2 className="mr-2 h-8 w-8 animate-spin text-primary" />
+                <span className="text-lg text-muted-foreground">
+                    {plan ? `Refining your plan...` : `Generating your plan...`}
+                </span>
+            </div>
+          )}
+
+          {plan && !loading && (
             <Card className="mt-8 rounded-2xl">
               <CardHeader>
-                <CardTitle>Your Custom Plan</CardTitle>
+                <CardTitle>{plan.planTitle}</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: planText.replace(/\n/g, '<br />') }}></div>
+                <Accordion type="single" collapsible className="w-full">
+                    {plan.weeks.map((week, weekIndex) => (
+                        <AccordionItem value={`week-${weekIndex}`} key={weekIndex}>
+                            <AccordionTrigger>Week {week.week}: {week.focus}</AccordionTrigger>
+                            <AccordionContent>
+                                <ul className="space-y-3">
+                                    {week.workouts.map((workout: Workout, workoutIndex: number) => (
+                                        <li key={workoutIndex} className="p-3 bg-secondary/50 rounded-lg">
+                                            <p className="font-semibold">{workout.day}: {workout.title}</p>
+                                            <p className="text-sm text-muted-foreground">{workout.details}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
+                 <div className="mt-6 pt-6 border-t">
+                    <h3 className="text-lg font-semibold mb-2">Adjust the Plan</h3>
+                    <div className="flex gap-2">
+                        <Textarea
+                            value={adjustment}
+                            onChange={(e) => setAdjustment(e.target.value)}
+                            placeholder="e.g., 'Make the long runs on Sunday' or 'I need more rest in week 3'"
+                            className="w-full"
+                            disabled={loading}
+                        />
+                        <Button onClick={handleAdjustment} disabled={loading || !adjustment} size="icon">
+                            <Send />
+                        </Button>
+                    </div>
+                </div>
               </CardContent>
+              <CardFooter>
+                  <Button onClick={handleSavePlan} size="lg" className="w-full rounded-full">
+                      <Save className="mr-2" />
+                      Save Plan to My Schedule
+                  </Button>
+              </CardFooter>
             </Card>
           )}
         </div>
