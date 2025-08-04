@@ -9,6 +9,8 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
+  // signUpWithEmail: (email, password) => Promise<void>;
+  // signInWithEmail: (email, password) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -48,6 +50,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  /*
+  const signUpWithEmail = async (email, password) => {
+    // Implement sign up with createUserWithEmailAndPassword
+  }
+
+  const signInWithEmail = async (email, password) => {
+    // Implement sign in with signInWithEmailAndPassword
+  }
+  */
+
   const logout = async () => {
     try {
       await signOut(auth);
@@ -57,7 +69,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
   
-  const value = { user, loading, signInWithGoogle, logout };
+  const value = { 
+    user, 
+    loading, 
+    signInWithGoogle,
+    // signUpWithEmail,
+    // signInWithEmail,
+    logout
+  };
 
   if (loading) {
     return <div className="flex justify-center items-center h-screen"><div>Loading...</div></div>;
