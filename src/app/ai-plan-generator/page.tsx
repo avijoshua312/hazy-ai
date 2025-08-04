@@ -1,18 +1,73 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChevronLeft, Bot, Loader2 } from 'lucide-react';
 
-export default function AiPlanGenerator() {
-  const [sport, setSport] = useState('Run');
-  const [distance, setDistance] = useState(sport === 'Run' ? '5k' : 'Sprint Triathlon');
+function AiPlanGeneratorContent() {
+  const searchParams = useSearchParams();
+  const initialSport = searchParams.get('sport') || 'Run';
+
+  const [sport, setSport] = useState(initialSport);
+  const [distance, setDistance] = useState('');
   const [experience, setExperience] = useState('Beginner');
   const [planText, setPlanText] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const runDistances = [
+    { value: '5k', label: '5k' },
+    { value: '10k', label: '10k' },
+    { value: 'Half Marathon', label: 'Half Marathon' },
+    { value: 'Marathon', label: 'Marathon' },
+  ];
+
+  const bikeDistances = [
+    { value: 'Century Ride (100 miles)', label: 'Century Ride (100 miles)' },
+    { value: 'Gran Fondo', label: 'Gran Fondo' },
+  ];
+
+  const triathlonDistances = [
+    { value: 'Sprint Triathlon', label: 'Sprint Triathlon' },
+    { value: 'Olympic Triathlon', label: 'Olympic Triathlon' },
+    { value: 'Half-Ironman (70.3)', label: 'Half-Ironman (70.3)' },
+    { value: 'Full Ironman', label: 'Full Ironman' },
+  ]
+
+  const getDistanceOptions = (selectedSport: string) => {
+    switch(selectedSport) {
+      case 'Run':
+        return runDistances;
+      case 'Bike':
+        return bikeDistances;
+      case 'Triathlon':
+        return triathlonDistances;
+      default:
+        return [];
+    }
+  }
+
+  const [distanceOptions, setDistanceOptions] = useState(getDistanceOptions(sport));
+
+
+  useEffect(() => {
+    setSport(initialSport);
+  }, [initialSport]);
+
+  useEffect(() => {
+    const newDistanceOptions = getDistanceOptions(sport);
+    setDistanceOptions(newDistanceOptions);
+    if (newDistanceOptions.length > 0) {
+      setDistance(newDistanceOptions[0].value);
+    } else {
+      setDistance('');
+    }
+  }, [sport]);
+
 
   const handleGeneratePlan = () => {
     setLoading(true);
@@ -23,11 +78,11 @@ export default function AiPlanGenerator() {
 
 **Week 1: Foundation Building**
 - **Monday:** Rest
-- **Tuesday:** 20 min easy ${sport === 'Run' ? 'run' : 'ride'}
-- **Wednesday:** 25 min easy ${sport === 'Run' ? 'run' : 'ride'}
+- **Tuesday:** 20 min easy ${sport}
+- **Wednesday:** 25 min easy ${sport}
 - **Thursday:** Rest
-- **Friday:** 20 min ${sport === 'Run' ? 'run' : 'ride'} with 5x 30s faster pickups
-- **Saturday:** 30 min long, slow ${sport === 'Run' ? 'run' : 'ride'}
+- **Friday:** 20 min ${sport} with 5x 30s faster pickups
+- **Saturday:** 30 min long, slow ${sport}
 - **Sunday:** Rest or cross-train
 
 **Week 2: Increasing Duration**
@@ -39,30 +94,8 @@ export default function AiPlanGenerator() {
 
   const handleSportChange = (newSport: string) => {
     setSport(newSport);
-    if (newSport === 'Run') {
-      setDistance('5k');
-    } else {
-      setDistance('Sprint Triathlon');
-    }
   };
 
-  const runDistances = [
-    { value: '5k', label: '5k' },
-    { value: '10k', label: '10k' },
-    { value: 'Half Marathon', label: 'Half Marathon' },
-    { value: 'Marathon', label: 'Marathon' },
-  ];
-
-  const bikeDistances = [
-    { value: 'Sprint Triathlon', label: 'Sprint Triathlon' },
-    { value: 'Olympic Triathlon', label: 'Olympic Triathlon' },
-    { value: 'Half-Ironman (70.3)', label: 'Half-Ironman (70.3)' },
-    { value: 'Full Ironman', label: 'Full Ironman' },
-    { value: 'Century Ride (100 miles)', label: 'Century Ride (100 miles)' },
-    { value: 'Gran Fondo', label: 'Gran Fondo' },
-  ];
-
-  const distanceOptions = sport === 'Run' ? runDistances : bikeDistances;
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,12 +123,13 @@ export default function AiPlanGenerator() {
                     <SelectContent>
                       <SelectItem value="Run">Run</SelectItem>
                       <SelectItem value="Bike">Bike</SelectItem>
+                      <SelectItem value="Triathlon">Triathlon</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <label className="font-medium">Distance / Goal</label>
-                  <Select value={distance} onValueChange={setDistance}>
+                  <Select value={distance} onValueChange={setDistance} disabled={distanceOptions.length === 0}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {distanceOptions.map((option) => (
@@ -136,4 +170,13 @@ export default function AiPlanGenerator() {
       </main>
     </div>
   );
+}
+
+
+export default function AiPlanGeneratorPage() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <AiPlanGeneratorContent />
+        </React.Suspense>
+    )
 }
