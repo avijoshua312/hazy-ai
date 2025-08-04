@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 function AiPlanGeneratorContent() {
   const { toast } = useToast();
   const searchParams = useSearchParams();
-  const initialSport = searchParams.get('sport') || 'Run';
+  const [initialSport, setInitialSport] = useState('Run');
 
   const [sport, setSport] = useState(initialSport);
   const [distance, setDistance] = useState('');
@@ -64,8 +64,12 @@ function AiPlanGeneratorContent() {
 
 
   useEffect(() => {
-    setSport(initialSport);
-  }, [initialSport]);
+    const sportParam = searchParams.get('sport');
+    if (sportParam) {
+      setInitialSport(sportParam);
+      setSport(sportParam);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const newDistanceOptions = getDistanceOptions(sport);
@@ -120,6 +124,7 @@ function AiPlanGeneratorContent() {
         title: 'Plan Saved!',
         description: `Your ${plan?.planTitle} has been added to your schedule.`
     });
+    setPlan(null); // Clear the plan from the UI
   }
 
 
@@ -265,8 +270,8 @@ function AiPlanGeneratorContent() {
 
 export default function AiPlanGeneratorPage() {
     return (
-        <React.Suspense fallback={<div>Loading...</div>}>
-            <AiPlanGeneratorContent />
-        </React.Suspense>
+      <Suspense fallback={<div>Loading...</div>}>
+        <AiPlanGeneratorContent />
+      </Suspense>
     )
 }
