@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,7 +45,18 @@ const chartConfig = {
 
 
 function Dashboard() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>(undefined);
+  const [scheduledWorkouts, setScheduledWorkouts] = useState<Date[]>([]);
+
+  useEffect(() => {
+    const today = new Date();
+    setDate(today);
+    setScheduledWorkouts([
+        today,
+        new Date(new Date().setDate(today.getDate() + 2)),
+        new Date(new Date().setDate(today.getDate() + 4)),
+    ]);
+  }, []);
 
   // Mock data for weekly summary
   const weeklySummary = {
@@ -53,13 +64,6 @@ function Dashboard() {
     time: "8h 25m", // Updated
     distance: "152 km", // Assuming other workouts don't add distance for now
   };
-  
-  // Mock data for scheduled workouts, to be shown on the calendar
-  const scheduledWorkouts = [
-      new Date(), // Today
-      new Date(new Date().setDate(new Date().getDate() + 2)),
-      new Date(new Date().setDate(new Date().getDate() + 4)),
-  ]
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -203,7 +207,7 @@ function HomePageContent() {
     );
 }
 
-export default function DashboardPage() {
+export default function HomePage() {
     return (
         <Suspense fallback={<div>Loading...</div>}>
             <HomePageContent />

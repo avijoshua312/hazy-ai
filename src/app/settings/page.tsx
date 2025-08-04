@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,7 @@ export default function SettingsPage() {
   const { user, logout } = useAuth();
   
   // Personal info could be fetched from a DB, but we'll use local state for now.
-  const [name, setName] = useState(user?.displayName || 'Alex Doe');
+  const [name, setName] = useState('');
   const [age, setAge] = useState(30);
   const [weight, setWeight] = useState(75);
   const [height, setHeight] = useState(180);
@@ -28,6 +28,12 @@ export default function SettingsPage() {
 
   const [liveCoachVoice, setLiveCoachVoice] = useState(true);
   const [coachVoice, setCoachVoice] = useState('Algenib');
+
+  useEffect(() => {
+    if (user?.displayName) {
+        setName(user.displayName);
+    }
+  }, [user]);
 
 
   return (
