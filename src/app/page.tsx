@@ -1,49 +1,61 @@
+
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Dumbbell, Zap, BrainCircuit, Settings, Bike, Footprints } from 'lucide-react';
+import { ArrowRight, Zap, BrainCircuit, Calendar as CalendarIcon, BarChart2, Activity, Clock, Route } from 'lucide-react';
 import AppLayout from './app-layout';
+import { Calendar } from '@/components/ui/calendar';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+} from "@/components/ui/chart"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+
+
+const chartData = [
+  { day: "Mon", running: 30, biking: 45 },
+  { day: "Tue", running: 0, biking: 60 },
+  { day: "Wed", running: 45, biking: 0 },
+  { day: "Thu", running: 20, biking: 30 },
+  { day: "Fri", running: 0, biking: 0 },
+  { day: "Sat", running: 90, biking: 0 },
+  { day: "Sun", running: 0, biking: 120 },
+]
+
+const chartConfig = {
+  running: {
+    label: "Running",
+    color: "hsl(var(--primary))",
+  },
+  biking: {
+    label: "Biking",
+    color: "hsl(var(--accent))",
+  },
+}
+
 
 export default function Dashboard() {
-  // Mock data for now
-  const workouts = [
-    {
-      id: '1',
-      name: 'Morning Run',
-      type: 'Run',
-      description: '5km easy pace to start the day.',
-      intervals: 3,
-      targetHR: 140,
-    },
-     {
-      id: '3',
-      name: 'Tempo Run',
-      type: 'Run',
-      description: '20 minutes at a comfortably hard pace.',
-      intervals: 1,
-      targetHR: 160,
-    },
-    {
-      id: '2',
-      name: 'Hill Repeats',
-      type: 'Bike',
-      description: 'Tackle the big hill five times.',
-      intervals: 10,
-      targetHR: 165,
-    },
-     {
-      id: '4',
-      name: 'Endurance Ride',
-      type: 'Bike',
-      description: 'A long, steady ride to build stamina.',
-      intervals: 1,
-      targetHR: 130,
-    },
-  ];
-  
-  const runWorkouts = workouts.filter(w => w.type === 'Run');
-  const bikeWorkouts = workouts.filter(w => w.type === 'Bike');
+  const [date, setDate] = useState<Date | undefined>(new Date());
 
+  // Mock data for weekly summary
+  const weeklySummary = {
+    workouts: 5,
+    time: "6h 45m",
+    distance: "152 km",
+  };
+  
+  // Mock data for scheduled workouts, to be shown on the calendar
+  const scheduledWorkouts = [
+      new Date(), // Today
+      new Date(new Date().setDate(new Date().getDate() + 2)),
+      new Date(new Date().setDate(new Date().getDate() + 4)),
+  ]
 
   return (
     <AppLayout>
@@ -54,86 +66,78 @@ export default function Dashboard() {
           <div className="w-10"></div>
         </header>
         <main className="flex-grow p-4 md:p-8">
-          <div className="max-w-4xl mx-auto">
-            <Card className="mb-8 bg-blue-500/10 border-blue-500 rounded-2xl">
+          <div className="max-w-4xl mx-auto space-y-8">
+
+            <Card className="rounded-2xl">
               <CardHeader>
-                <CardTitle className="flex items-center text-blue-700">
-                  <Footprints className="mr-3 h-7 w-7" />
-                  Running
-                </CardTitle>
-                <CardDescription>
-                  Your recent running workouts. Ready to hit the pavement?
-                </CardDescription>
+                <CardTitle>This Week's Summary</CardTitle>
+                <CardDescription>A quick look at your activity for this week.</CardDescription>
               </CardHeader>
-              <CardContent>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {runWorkouts.map((workout) => (
-                      <Link href="/live-workout" key={workout.id}>
-                        <Card className="hover:shadow-lg transition-shadow cursor-pointer rounded-2xl bg-card">
-                          <CardHeader>
-                            <CardTitle className="flex justify-between items-center">
-                              {workout.name}
-                            </CardTitle>
-                            <CardDescription>{workout.description}</CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="flex justify-between text-sm text-muted-foreground">
-                              <span>{workout.intervals} intervals</span>
-                              <span>Target HR: {workout.targetHR} bpm</span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    ))}
-                  </div>
+              <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                <div className="bg-primary/10 p-4 rounded-lg">
+                  <Activity className="mx-auto mb-2 h-8 w-8 text-primary"/>
+                  <p className="text-2xl font-bold">{weeklySummary.workouts}</p>
+                  <p className="text-sm text-muted-foreground">Workouts</p>
+                </div>
+                <div className="bg-primary/10 p-4 rounded-lg">
+                  <Clock className="mx-auto mb-2 h-8 w-8 text-primary"/>
+                  <p className="text-2xl font-bold">{weeklySummary.time}</p>
+                  <p className="text-sm text-muted-foreground">Total Time</p>
+                </div>
+                 <div className="bg-primary/10 p-4 rounded-lg">
+                  <Route className="mx-auto mb-2 h-8 w-8 text-primary"/>
+                  <p className="text-2xl font-bold">{weeklySummary.distance}</p>
+                  <p className="text-sm text-muted-foreground">Total Distance</p>
+                </div>
               </CardContent>
             </Card>
 
-             <Card className="mb-8 bg-green-500/10 border-green-500 rounded-2xl">
-              <CardHeader>
-                <CardTitle className="flex items-center text-green-700">
-                  <Bike className="mr-3 h-7 w-7" />
-                  Biking
-                </CardTitle>
-                <CardDescription>
-                  Your recent bike workouts. Let's get rolling!
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {bikeWorkouts.map((workout) => (
-                      <Link href="/live-workout" key={workout.id}>
-                        <Card className="hover:shadow-lg transition-shadow cursor-pointer rounded-2xl bg-card">
-                          <CardHeader>
-                            <CardTitle className="flex justify-between items-center">
-                              {workout.name}
-                            </CardTitle>
-                            <CardDescription>{workout.description}</CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <div className="flex justify-between text-sm text-muted-foreground">
-                              <span>{workout.intervals} intervals</span>
-                              <span>Target HR: {workout.targetHR} bpm</span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    ))}
-                  </div>
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2">
+                <Card className="rounded-2xl">
+                    <CardHeader>
+                        <CardTitle className="flex items-center"><BarChart2 className="mr-2"/> Weekly Activity</CardTitle>
+                        <CardDescription>Your workout duration (in minutes) for the past week.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ChartContainer config={chartConfig} className="w-full h-[250px]">
+                            <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+                                <CartesianGrid vertical={false} />
+                                <XAxis dataKey="day" tickLine={false} tickMargin={10} axisLine={false} />
+                                <YAxis />
+                                <ChartTooltip content={<ChartTooltipContent />} />
+                                <ChartLegend content={<ChartLegendContent />} />
+                                <Bar dataKey="running" fill="var(--color-running)" radius={4} />
+                                <Bar dataKey="biking" fill="var(--color-biking)" radius={4} />
+                            </BarChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
+              </div>
+              <div>
+                <Card className="rounded-2xl flex justify-center">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        modifiers={{ scheduled: scheduledWorkouts }}
+                        modifiersStyles={{
+                            scheduled: { 
+                                color: 'hsl(var(--primary-foreground))', 
+                                backgroundColor: 'hsl(var(--primary))' 
+                            },
+                        }}
+                        className="p-0"
+                    />
+                </Card>
+              </div>
+            </div>
 
             <div className="mt-8 flex flex-col md:flex-row justify-center items-center gap-4">
               <Button asChild size="lg" className="w-full md:w-auto rounded-full">
                 <Link href="/create-workout">
                   <Zap className="mr-2 h-5 w-5" />
                   Create New Workout
-                </Link>
-              </Button>
-              <Button asChild variant="secondary" size="lg" className="w-full md:w-auto rounded-full">
-                <Link href="/warmup-cooldown">
-                  <Dumbbell className="mr-2 h-5 w-5" />
-                  Warmup & Cooldown
                 </Link>
               </Button>
             </div>
