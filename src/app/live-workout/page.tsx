@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { ChevronLeft, Play, Pause, Stop, Heart, Zap, Award, Wind } from 'lucide-react';
+import { ChevronLeft, Play, Pause, Square, Heart, Zap, Award, Wind } from 'lucide-react';
 
 export default function LiveWorkout() {
   const [isWorkoutActive, setIsWorkoutActive] = useState(false);
@@ -99,7 +99,7 @@ export default function LiveWorkout() {
                 </Button>
               )}
               <Button onClick={handleStop} variant="destructive" size="lg" className="rounded-full w-24 h-24">
-                <Stop className="h-10 w-10" />
+                <Square className="h-10 w-10" />
               </Button>
             </>
           )}
