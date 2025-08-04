@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -37,6 +38,7 @@ export default function SettingsPage() {
         </header>
         <main className="p-4 md:p-8">
           <div className="max-w-2xl mx-auto space-y-8">
+            {/*
              {user && (
               <Card className="rounded-2xl">
                 <CardHeader>
@@ -59,6 +61,7 @@ export default function SettingsPage() {
                 </CardContent>
               </Card>
             )}
+            */}
 
             <Card className="rounded-2xl">
               <CardHeader>

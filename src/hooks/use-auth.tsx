@@ -1,4 +1,5 @@
-"use client";
+
+'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
@@ -16,12 +17,23 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Mock user for development when auth is disabled
+const mockUser = {
+  uid: 'dev-user',
+  email: 'developer@hazy.com',
+  displayName: 'Dev User',
+  photoURL: 'https://placehold.co/100x100.png',
+} as User;
+
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(mockUser); // Start with mock user
+  const [loading, setLoading] = useState(false); // Set loading to false initially
   const router = useRouter();
   const pathname = usePathname();
 
+  // The original onAuthStateChanged is commented out to disable real auth
+  /*
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
@@ -30,7 +42,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     return () => unsubscribe();
   }, []);
+  */
 
+  // The original redirection logic is commented out
+  /*
   useEffect(() => {
     if (!loading && !user && pathname !== '/login') {
       router.push('/login');
@@ -39,15 +54,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       router.push('/');
     }
   }, [user, loading, pathname, router]);
+  */
 
   const signInWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-      router.push('/');
-    } catch (error) {
-      console.error("Error signing in with Google", error);
-    }
+    // This will now just set the mock user
+    console.log("signInWithGoogle called, setting mock user.");
+    setUser(mockUser);
+    router.push('/');
   };
 
   /*
@@ -61,12 +74,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   */
 
   const logout = async () => {
-    try {
-      await signOut(auth);
-      router.push('/login');
-    } catch (error) {
-      console.error("Error signing out", error);
-    }
+     // This will now clear the mock user
+    console.log("logout called, clearing mock user.");
+    setUser(null);
+    // In a real scenario, you'd redirect. Here we just clear the user.
+    // router.push('/login');
   };
   
   const value = { 
@@ -77,16 +89,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // signInWithEmail,
     logout
   };
-
-  if (loading) {
-    return <div className="flex justify-center items-center h-screen"><div>Loading...</div></div>;
-  }
-  
-  // Do not render children if we are on a protected route and not logged in
-  if (!user && pathname !== '/login') {
-    return null;
-  }
-
 
   return (
     <AuthContext.Provider value={value}>

@@ -28,11 +28,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (pathname.startsWith('/other')) activeTab = '/other';
   if (pathname.startsWith('/settings')) activeTab = '/settings';
 
-  if (!user) {
-    return <>{children}</>;
-  }
-
-
   return (
     <div className="min-h-screen bg-background">
       <main className="pb-20">{children}</main>
