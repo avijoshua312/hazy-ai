@@ -19,13 +19,13 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 
 const chartData = [
-  { day: "Mon", running: 30, biking: 45 },
-  { day: "Tue", running: 0, biking: 60 },
-  { day: "Wed", running: 45, biking: 0 },
-  { day: "Thu", running: 20, biking: 30 },
-  { day: "Fri", running: 0, biking: 0 },
-  { day: "Sat", running: 90, biking: 0 },
-  { day: "Sun", running: 0, biking: 120 },
+  { day: "Mon", running: 30, biking: 45, other: 0 },
+  { day: "Tue", running: 0, biking: 60, other: 30 },
+  { day: "Wed", running: 45, biking: 0, other: 0 },
+  { day: "Thu", running: 20, biking: 30, other: 25 },
+  { day: "Fri", running: 0, biking: 0, other: 45 },
+  { day: "Sat", running: 90, biking: 0, other: 0 },
+  { day: "Sun", running: 0, biking: 120, other: 0 },
 ]
 
 const chartConfig = {
@@ -37,6 +37,10 @@ const chartConfig = {
     label: "Biking",
     color: "hsl(var(--accent))",
   },
+  other: {
+    label: "Other",
+    color: "hsl(var(--muted-foreground))",
+  },
 }
 
 
@@ -45,9 +49,9 @@ export default function Dashboard() {
 
   // Mock data for weekly summary
   const weeklySummary = {
-    workouts: 5,
-    time: "6h 45m",
-    distance: "152 km",
+    workouts: 7, // Updated to reflect new 'other' workouts
+    time: "8h 25m", // Updated
+    distance: "152 km", // Assuming other workouts don't add distance for now
   };
   
   // Mock data for scheduled workouts, to be shown on the calendar
@@ -109,6 +113,7 @@ export default function Dashboard() {
                                 <ChartLegend content={<ChartLegendContent />} />
                                 <Bar dataKey="running" fill="var(--color-running)" radius={4} />
                                 <Bar dataKey="biking" fill="var(--color-biking)" radius={4} />
+                                <Bar dataKey="other" fill="var(--color-other)" radius={4} />
                             </BarChart>
                         </ChartContainer>
                     </CardContent>
