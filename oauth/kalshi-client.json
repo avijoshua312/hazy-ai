@@ -1,6 +1,7 @@
 {
-  "client_id": "https://raw.githubusercontent.com/avijoshua312/hazy-ai/main/oauth/kalshi-client.json",
+  "client_id": "https://cdn.jsdelivr.net/gh/avijoshua312/hazy-ai@main/oauth/kalshi-client.json",
   "client_name": "Muse for Joshua",
+  "client_uri": "https://github.com/avijoshua312/hazy-ai",
   "redirect_uris": ["https://agent.meta.ai/api/hatch/oauth/callback"],
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],
